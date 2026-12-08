@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>일반 키보드 + Sofle 3종 — 단축키 라이브 뷰어</title>
+<style>
+  :root {
+    --bg: #111418;
+    --panel: #191e25;
+    --border: #2b323d;
+    --text: #e7ecf2;
+    --muted: #8b95a5;
+    --key-bg: #252c36;
+    --key-border: #3d4756;
+    --key-shadow: #0a0c10;
+    --accent: #5fa8ff;
+    --mod: #2e394a;
+    --layer-lower: #214538;
+    --layer-lower-bd: #48c78e;
+    --layer-raise: #4a3520;
+    --layer-raise-bd: #f09c46;
+    --layer-adj: #42264a;
+    --layer-adj-bd: #c97ee8;
+    --ctrl-bg: #1b3654;
+    --ctrl-bd: #5ca8ff;
+    --alt-bg: #3b2452;
+    --alt-bd: #c084fc;
+    --win-bg: #4a3918;
+    --win-bd: #f5c249;
+    --cm-bg: #18424a;
+    --cm-bd: #38d9c0;
+    --moved-bd: #e6c05a;
+    --missing-bg: #3b2429;
+    --missing-bd: #e06c75;
+    --active-bg: #1e4273;
+    --active-bd: #79b8ff;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+    line-height: 1.4;
+  }
+
+  header {
+    max-width: 760px;
+    margin: 0 auto 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  h1 {
+    margin: 0;
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 5px 9px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.12s;
+  }
+  .seg button.active {
+    background: var(--accent);
+    color: #0b111a;
+  }
+
+  .info-bar {
+    max-width: 760px;
+    margin: 0 auto 10px;
+    padding: 8px 12px;
+    background: #162233;
+    border: 1px solid #2b4566;
+    border-radius: 9px;
+    font-size: 12.5px;
+    color: #cfe4ff;
+  }
+
+  .stack {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    overflow-x: auto;
+  }
+  .card.edit-card { border-color: #4a5a75; }
+  .card.fn-card { border-color: #2f5b4a; }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .card-title { font-size: 14px; font-weight: 700; }
+  .card-sub { font-size: 11.5px; color: var(--muted); }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #253346;
+    color: var(--text);
+  }
+  .pill.L { background: var(--layer-lower); border: 1px solid var(--layer-lower-bd); color: #9ff5cc; }
+  .pill.R { background: var(--layer-raise); border: 1px solid var(--layer-raise-bd); color: #ffd4a3; }
+  .pill.A { background: var(--layer-adj); border: 1px solid var(--layer-adj-bd); color: #f0c2ff; }
+  .pill.C { background: var(--ctrl-bg); border: 1px solid var(--ctrl-bd); color: #c7e2ff; }
+  .pill.M { background: var(--alt-bg); border: 1px solid var(--alt-bd); color: #ebd0ff; }
+  .pill.W { background: var(--win-bg); border: 1px solid var(--win-bd); color: #ffe7a8; }
+  .pill.CM { background: var(--cm-bg); border: 1px solid var(--cm-bd); color: #b5fff2; }
+  .pill.S { background: #314b6e; border: 1px solid var(--accent); color: #cfe4ff; }
+
+  .kb-canvas { position: relative; margin: 0 auto; }
+  .pcb-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  .oled {
+    position: absolute;
+    background: #0a0f14;
+    border: 1.5px solid #303a47;
+    border-radius: 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: ui-monospace, "SF Mono", monospace;
+    font-size: 8.5px;
+    font-weight: 700;
+    color: #7ee3ff;
+    text-align: center;
+    line-height: 1.25;
+    pointer-events: none;
+    box-shadow: inset 0 0 8px rgba(126, 227, 255, 0.14);
+  }
+
+  .k {
+    position: absolute;
+    background: var(--key-bg);
+    border: 1.5px solid var(--key-border);
+    border-bottom-width: 3px;
+    border-bottom-color: var(--key-shadow);
+    border-radius: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color 0.1s, background 0.1s, box-shadow 0.1s, opacity 0.1s;
+    text-align: center;
+    transform-origin: center center;
+  }
+  .k:hover { border-color: var(--accent); z-index: 5; }
+  .k .top { font-size: 7.5px; color: var(--muted); line-height: 1; margin-bottom: 1px; }
+  .k .main { font-size: 10px; font-weight: 700; line-height: 1.05; white-space: nowrap; }
+  .k .sub { font-size: 7px; color: var(--muted); line-height: 1; margin-top: 1px; }
+
+  .k.mod { background: var(--mod); }
+  .k.fallthrough { opacity: 0.36; border-style: dashed; }
+  .k.dim-mod { opacity: 0.25; }
+  .k.none { opacity: 0.14; }
+  .k.missing { background: var(--missing-bg); border-color: var(--missing-bd); }
+  .k.moved { border-color: var(--moved-bd); }
+  .k.lower-key { background: var(--layer-lower); border-color: var(--layer-lower-bd); }
+  .k.raise-key { background: var(--layer-raise); border-color: var(--layer-raise-bd); }
+
+  /* Pressed layer / modifier glows */
+  .k.pressed-lower {
+    background: var(--layer-lower-bd) !important; color: #05160e !important;
+    border-color: #aef7d6 !important; border-bottom-width: 1.5px;
+    box-shadow: 0 0 12px rgba(72, 199, 142, 0.6); z-index: 6; opacity: 1 !important;
+  }
+  .k.pressed-raise {
+    background: var(--layer-raise-bd) !important; color: #211103 !important;
+    border-color: #ffd7aa !important; border-bottom-width: 1.5px;
+    box-shadow: 0 0 12px rgba(240, 156, 70, 0.6); z-index: 6; opacity: 1 !important;
+  }
+  .k.pressed-ctrl {
+    background: var(--ctrl-bd) !important; color: #051324 !important;
+    border-color: #c2e0ff !important; border-bottom-width: 1.5px;
+    box-shadow: 0 0 12px rgba(92, 168, 255, 0.65); z-index: 6; opacity: 1 !important;
+  }
+  .k.pressed-alt {
+    background: var(--alt-bd) !important; color: #190729 !important;
+    border-color: #e9d1ff !important; border-bottom-width: 1.5px;
+    box-shadow: 0 0 12px rgba(192, 132, 252, 0.65); z-index: 6; opacity: 1 !important;
+  }
+  .k.pressed-win {
+    background: var(--win-bd) !important; color: #241902 !important;
+    border-color: #ffeaad !important; border-bottom-width: 1.5px;
+    box-shadow: 0 0 12px rgba(245, 194, 73, 0.65); z-index: 6; opacity: 1 !important;
+  }
+  .k.pressed-shift {
+    background: #89c4ff !important; color: #071324 !important;
+    border-color: #d6ebff !important; border-bottom-width: 1.5px;
+    box-shadow: 0 0 10px rgba(137, 196, 255, 0.55); z-index: 6; opacity: 1 !important;
+  }
+  .k.pressed-lower *, .k.pressed-raise *, .k.pressed-ctrl *, .k.pressed-alt *, .k.pressed-win *, .k.pressed-shift * {
+    color: inherit !important;
+  }
+
+  /* Shortcut highlight styles */
+  .k.sc-ctrl { background: var(--ctrl-bg) !important; border-color: var(--ctrl-bd) !important; opacity: 1 !important; }
+  .k.sc-ctrl .main { color: #d8ebff; font-size: 9px; }
+  .k.sc-ctrl .top { color: #7bb9ff; font-weight: 700; }
+
+  .k.sc-alt { background: var(--alt-bg) !important; border-color: var(--alt-bd) !important; opacity: 1 !important; }
+  .k.sc-alt .main { color: #f2e0ff; font-size: 9px; }
+  .k.sc-alt .top { color: #d5a6ff; font-weight: 700; }
+
+  .k.sc-win { background: var(--win-bg) !important; border-color: var(--win-bd) !important; opacity: 1 !important; }
+  .k.sc-win .main { color: #fff1c2; font-size: 9px; }
+  .k.sc-win .top { color: #ffd46b; font-weight: 700; }
+
+  .k.sc-cm { background: var(--cm-bg) !important; border-color: var(--cm-bd) !important; opacity: 1 !important; }
+  .k.sc-cm .main { color: #ccfff6; font-size: 9px; }
+  .k.sc-cm .top { color: #5cebd4; font-weight: 700; }
+
+  .k.layer-active-L { background: #1c3a30; border-color: var(--layer-lower-bd); }
+  .k.layer-active-R { background: #3d2c1b; border-color: var(--layer-raise-bd); }
+  .k.layer-active-A { background: #361f3d; border-color: var(--layer-adj-bd); }
+
+  .k.highlight {
+    background: var(--active-bg) !important;
+    border-color: var(--active-bd) !important;
+    box-shadow: 0 0 0 2px rgba(121, 184, 255, 0.45);
+    opacity: 1 !important;
+    z-index: 8;
+  }
+
+  .k.knob {
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #444d5c, #1d232d 70%);
+    border: 2px solid var(--accent);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5);
+  }
+  .k.knob .main { font-size: 8px; }
+
+  .badge {
+    position: absolute;
+    top: 1px;
+    right: 2px;
+    font-size: 7px;
+    font-weight: 800;
+    padding: 0 2px;
+    border-radius: 2.5px;
+    line-height: 1.25;
+  }
+  .badge.L { background: var(--layer-lower-bd); color: #05160e; }
+  .badge.R { background: var(--layer-raise-bd); color: #1d1004; }
+  .badge.M { background: var(--moved-bd); color: #1e1603; }
+
+  .knob-note {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--border);
+    font-size: 11.5px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .knob-note b { color: var(--text); }
+  .reset-btn {
+    background: #28313e;
+    color: #cfe4ff;
+    border: 1px solid #3c4a5e;
+    border-radius: 5px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>일반 키보드 + Sofle 3종 — 단축키 라이브 뷰어</h1>
+  <div class="controls">
+    <div class="seg" id="stdRefSeg">
+      <button class="active" data-ref="fn1">색 기준: 단일 FN</button>
+      <button data-ref="custom">편집중</button>
+      <button data-ref="stock">기본</button>
+    </div>
+    <div class="seg" id="thumbCapSeg">
+      <button class="active" data-cap="1u">엄지5 1u</button>
+      <button data-cap="1.5u">1.5u</button>
+    </div>
+    <a href="combos.html" style="color:#cfe4ff;text-decoration:none;background:#223044;border:1px solid #385070;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:600;">조합 시각화 →</a>
+  </div>
+</header>
+
+<div class="info-bar" id="infoText">
+  각 키보드의 <b>CTRL</b> · <b>ALT</b> · <b>WIN</b> · <b>FN / LOWR / RAIS</b> · <b>SHFT</b>를 직접 눌러보세요! 해당 Emacs/EWM 단축키가 키캡 위에 바로 뜹니다. (<b>CTRL+ALT</b> 동시도 지원)
+</div>
+
+<main class="stack">
+  <!-- 0. STANDARD KEYBOARD -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title">0. 일반 키보드 (CTRL · ALT · WIN 눌러서 단축키 위치 확인 가능)</div>
+        <div class="card-sub">빨강=레이어 필요 · 노랑=위치 이동</div>
+      </div>
+      <div id="pills-std" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="kb-canvas" id="stdCanvas"></div>
+  </section>
+
+  <!-- 1. SOFLE STOCK -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <div class="card-title" id="title-stock">1. Sofle 기본 (ZMK 공식)</div>
+        <div class="card-sub">LOWR / RAIS · CTRL / ALT / WIN 클릭</div>
+      </div>
+      <div id="pills-stock" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="kb-canvas" id="canvas-stock"></div>
+    <div class="knob-note" id="knob-stock"></div>
+  </section>
+
+  <!-- 2. USER'S IN-PROGRESS EDIT -->
+  <section class="card edit-card">
+    <div class="card-head">
+      <div>
+        <div class="card-title" id="title-custom">2. 최종 확정 키맵 (L: WIN* · ALT* · FN* · SPC │ R: BKSP* · CTL/한 · ALT* · WIN*)</div>
+        <div class="card-sub">4+1층(BASE/FN/MOUSE/SYS/MSLOW) · L3+R3 콤보=CapsW · Alt+BKSP→Ctrl+BKSP</div>
+      </div>
+      <div id="pills-custom" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="kb-canvas" id="canvas-custom"></div>
+    <div class="knob-note" id="knob-custom"></div>
+  </section>
+
+  <!-- 3. SINGLE FN TEST (안 B) -->
+  <section class="card fn-card">
+    <div class="card-head">
+      <div>
+        <div class="card-title" id="title-fn1">3. 단일 FN — 안 B (확정 후보)</div>
+        <div class="card-sub">FN 1레이어 · ENT 우새끼 · BKSP P옆 · R3 한영 · R5 CTL · R4 ALT</div>
+      </div>
+      <div id="pills-fn1" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="kb-canvas" id="canvas-fn1"></div>
+    <div class="knob-note" id="knob-fn1"></div>
+  </section>
+</main>
+
+<script>
+const PX_PER_MM = 2.02;
+const U_MM = 19.05;
+const CAP_MM = 18.1;
+
+const HALF_W_MM = 143.37;
+const HALF_H_MM = 111.75;
+const SPLIT_GAP_MM = 26;
+const PAD_MM = 5;
+
+const POLY_R = [
+  [56.05, 99.0], [11.8, 111.75], [11.25, 111.65], [10.8, 111.5], [10.45, 111.2],
+  [0.2, 93.4], [0.05, 92.9], [0.0, 92.3], [0.0, 91.9], [0.1, 91.4],
+  [5.9, 80.65], [6.1, 80.05], [6.18, 79.4], [6.17, 3.48], [6.2, 3.25],
+  [6.26, 3.03], [6.37, 2.83], [6.51, 2.66], [6.68, 2.52], [6.88, 2.42],
+  [7.09, 2.35], [7.33, 2.33], [66.9, 0.0], [88.85, 0.0], [142.38, 8.45],
+  [142.58, 8.5], [142.76, 8.58], [142.93, 8.7], [143.07, 8.84], [143.18, 9.0],
+  [143.27, 9.18], [143.32, 9.37], [143.34, 9.58], [143.37, 84.5], [105.4, 99.0]
+];
+
+const RIGHT_GRID_MM = [
+  [[38.45,15.00], [57.50,12.50], [76.55,10.00], [95.60,12.50], [114.65,17.40], [133.70,17.40]],
+  [[38.45,34.10], [57.50,31.55], [76.55,29.05], [95.60,31.55], [114.65,36.45], [133.70,36.45]],
+  [[38.45,53.10], [57.50,50.60], [76.55,48.10], [95.60,50.60], [114.65,55.50], [133.70,55.50]],
+  [[38.45,72.15], [57.50,69.65], [76.55,67.15], [95.60,69.65], [114.65,74.55], [133.70,74.55]],
+];
+const RIGHT_THUMBS_MM = [
+  { x: 14.61, y: 98.40, rot: -30, isTall: true },
+  { x: 35.50, y: 93.40, rot: -15 },
+  { x: 57.50, y: 88.70, rot: 0 },
+  { x: 76.55, y: 86.20, rot: 0 },
+  { x: 95.60, y: 88.70, rot: 0 },
+];
+const RIGHT_KNOB_MM = { x: 17.90, y: 69.50 };
+const RIGHT_OLED_MM = { x: 18.90, y: 27.00, w: 14.5, h: 35.0 };
+const mirrorX = x => HALF_W_MM - x;
+
+// Real Emacs + EWM shortcut overlays (shown when CTRL / ALT / WIN / CTRL+ALT is toggled!)
+const SHORTCUTS = {
+  ctrl: {
+    X: 'C-x 접두', C: 'C-c 모드', G: '취소', S: '검색', R: '역검색',
+    A: '줄처음', E: '줄끝', K: '줄삭제', W: '잘라내기', Y: '붙이기',
+    D: '글자삭제', U: '반복인자', H: '도움말', V: '페이지↓', L: '화면정렬',
+    SPC: '영역선택', FSLH: '되돌리기', EQUAL: '선택확장', MINUS: '선택축소',
+    SQT: 'Avy점프', DOT: 'Embark', SEMI: 'Embark2', BSLH: '한영내장',
+  },
+  alt: {
+    X: 'M-x 실행', W: '복사', Y: '붙이기목록', F: '단어→', B: '←단어',
+    D: '단어삭제', BKSP: '←단어삭제', V: '페이지↑', G: '줄이동',
+    SEMI: '주석토글', '5': '찾아바꿈', '4': '맞춤법', COMMA: '문서처음',
+    DOT: '문서끝', Q: '문단정렬', '/': '자동완성',
+  },
+  cm: {
+    F: '괄호→', B: '←괄호', K: '괄호삭제', A: '함수처음', E: '함수끝',
+    S: '정규검색', R: '역정규', V: '타창↓', BSLH: '자동정렬', SPC: '괄호선택',
+  },
+  win: {
+    '1': '화면1', '2': '화면2', '3': '화면3', '4': '화면4', '5': '화면5',
+    '6': '화면6', '7': '화면7', '8': '화면8', '9': '화면9',
+    I: '창 ↑', J: '창 ←', K: '창 ↓', L: '창 →',
+    D: '앱런처', B: '브라우저', ENT: '터미널', F: '전체화면',
+    C: '복사', V: '붙이기', T: '새화면', W: '화면닫기',
+    M: '창숨김', TAB: '앱순환', ESC: '잠금', COMMA: '알림닫기',
+  },
+  winShift: {
+    I: '오버뷰열', K: '오버뷰닫', J: '화면 ←', L: '화면 →',
+    ENT: 'eshell', SPC: '플로팅', TAB: '역순환', COMMA: '알림전닫',
+  },
+};
+
+const STD_ROWS = [
+  [
+    { id: 'ESC', main: 'ESC', w: 1, mod: 1 },
+    { id: 'F1', main: 'F1', w: 1 }, { id: 'F2', main: 'F2', w: 1 },
+    { id: 'F3', main: 'F3', w: 1 }, { id: 'F4', main: 'F4', w: 1 },
+    { id: 'F5', main: 'F5', w: 1 }, { id: 'F6', main: 'F6', w: 1 },
+    { id: 'F7', main: 'F7', w: 1 }, { id: 'F8', main: 'F8', w: 1 },
+    { id: 'F9', main: 'F9', w: 1 }, { id: 'F10', main: 'F10', w: 1 },
+    { id: 'F11', main: 'F11', w: 1 }, { id: 'F12', main: 'F12', w: 1 },
+    { id: 'PSCR', main: 'PrtSc', w: 1, mod: 1 },
+    { id: 'DEL', main: 'DEL', w: 1, mod: 1 },
+  ],
+  [
+    { id: 'GRAVE', main: '`', top: '~', w: 1 },
+    { id: '1', main: '1', top: '!', w: 1 }, { id: '2', main: '2', top: '@', w: 1 },
+    { id: '3', main: '3', top: '#', w: 1 }, { id: '4', main: '4', top: '$', w: 1 },
+    { id: '5', main: '5', top: '%', w: 1 }, { id: '6', main: '6', top: '^', w: 1 },
+    { id: '7', main: '7', top: '&', w: 1 }, { id: '8', main: '8', top: '*', w: 1 },
+    { id: '9', main: '9', top: '(', w: 1 }, { id: '0', main: '0', top: ')', w: 1 },
+    { id: 'MINUS', main: '-', top: '_', w: 1 },
+    { id: 'EQUAL', main: '=', top: '+', w: 1 },
+    { id: 'BKSP', main: 'BKSP', top: '←', w: 2, mod: 1 },
+  ],
+  [
+    { id: 'TAB', main: 'TAB', w: 1.5, mod: 1 },
+    { id: 'Q', main: 'Q', w: 1 }, { id: 'W', main: 'W', w: 1 },
+    { id: 'E', main: 'E', w: 1 }, { id: 'R', main: 'R', w: 1 },
+    { id: 'T', main: 'T', w: 1 }, { id: 'Y', main: 'Y', w: 1 },
+    { id: 'U', main: 'U', w: 1 }, { id: 'I', main: 'I', w: 1 },
+    { id: 'O', main: 'O', w: 1 }, { id: 'P', main: 'P', w: 1 },
+    { id: 'LBKT', main: '[', top: '{', w: 1 },
+    { id: 'RBKT', main: ']', top: '}', w: 1 },
+    { id: 'BSLH', main: '\\', top: '|', w: 1.5 },
+  ],
+  [
+    { id: 'CAPS', main: 'CAPS', w: 1.75, mod: 1 },
+    { id: 'A', main: 'A', w: 1 }, { id: 'S', main: 'S', w: 1 },
+    { id: 'D', main: 'D', w: 1 }, { id: 'F', main: 'F', w: 1 },
+    { id: 'G', main: 'G', w: 1 }, { id: 'H', main: 'H', w: 1 },
+    { id: 'J', main: 'J', w: 1 }, { id: 'K', main: 'K', w: 1 },
+    { id: 'L', main: 'L', w: 1 },
+    { id: 'SEMI', main: ';', top: ':', w: 1 },
+    { id: 'SQT', main: "'", top: '"', w: 1 },
+    { id: 'ENT', main: 'ENTER', w: 2.25, mod: 1 },
+  ],
+  [
+    { id: 'SHFT', main: 'SHIFT', w: 2.25, mod: 1 },
+    { id: 'Z', main: 'Z', w: 1 }, { id: 'X', main: 'X', w: 1 },
+    { id: 'C', main: 'C', w: 1 }, { id: 'V', main: 'V', w: 1 },
+    { id: 'B', main: 'B', w: 1 }, { id: 'N', main: 'N', w: 1 },
+    { id: 'M', main: 'M', w: 1 },
+    { id: 'COMMA', main: ',', top: '<', w: 1 },
+    { id: 'DOT', main: '.', top: '>', w: 1 },
+    { id: 'FSLH', main: '/', top: '?', w: 1 },
+    { id: 'SHFT', main: 'SHIFT', w: 1.75, mod: 1 },
+    { id: 'UP', main: '↑', w: 1, mod: 1 },
+  ],
+  [
+    { id: 'CTRL', main: 'CTRL', w: 1.25, mod: 1 },
+    { id: 'GUI', main: 'WIN', w: 1.25, mod: 1 },
+    { id: 'ALT', main: 'ALT', w: 1.25, mod: 1 },
+    { id: 'SPC', main: 'SPACE', w: 5.25 },
+    { id: 'HANGUL', main: '한영', w: 1.25, mod: 1 },
+    { id: 'ALT', main: 'ALT', w: 1, mod: 1 },
+    { id: 'CTRL', main: 'CTL', w: 0.75, mod: 1 },
+    { id: 'LEFT', main: '←', w: 1, mod: 1 },
+    { id: 'DOWN', main: '↓', w: 1, mod: 1 },
+    { id: 'RIGHT', main: '→', w: 1, mod: 1 },
+  ],
+];
+
+const k = (id, main, extra = {}) => ({ id, main, ...extra });
+const T = () => ({ id: '', main: '▽', trans: 1 });
+const N = () => ({ id: '', main: '—', none: 1 });
+
+const STOCK_LOWER = {
+  idx: 1, short: 'LOWER', name: '1. LOWER',
+  knobs: '왼노브: 볼륨 · 오른노브: PageUp/Dn',
+  left: [
+    [T(), k('F1','F1'), k('F2','F2'), k('F3','F3'), k('F4','F4'), k('F5','F5')],
+    [k('GRAVE','`',{top:'~'}), k('1','1',{top:'!'}), k('2','2',{top:'@'}), k('3','3',{top:'#'}), k('4','4',{top:'$'}), k('5','5',{top:'%'})],
+    [T(), k('1','!'), k('2','@'), k('3','#'), k('4','$'), k('5','%')],
+    [T(), k('EQUAL','='), k('MINUS','-'), k('EQUAL','+'), k('LBKT','{'), k('RBKT','}')],
+  ],
+  right: [
+    [k('F6','F6'), k('F7','F7'), k('F8','F8'), k('F9','F9'), k('F10','F10'), k('F11','F11')],
+    [k('6','6',{top:'^'}), k('7','7',{top:'&'}), k('8','8',{top:'*'}), k('9','9',{top:'('}), k('0','0',{top:')'}), k('F12','F12')],
+    [k('6','^'), k('7','&'), k('8','*'), k('9','('), k('0',')'), k('BSLH','|')],
+    [k('LBKT','['), k('RBKT',']'), k('SEMI',';'), k('SEMI',':'), k('BSLH','\\'), T()],
+  ],
+  thumbsL: [T(), T(), T(), k('LOWER','LOWR',{cls:'lower-key'}), T()],
+  thumbsR: [T(), k('RAISE','RAIS',{cls:'raise-key'}), T(), T(), T()],
+  knobL: T(), knobR: T(),
+};
+
+const STOCK_RAISE = {
+  idx: 2, short: 'RAISE', name: '2. RAISE',
+  knobs: '왼노브: 볼륨 · 오른노브: PageUp/Dn',
+  left: [
+    [k('BTCLR','BT초기'), k('BT0','BT1'), k('BT1','BT2'), k('BT2','BT3'), k('BT3','BT4'), k('BT4','BT5')],
+    [T(), k('INS','INS'), k('PSCR','PrtSc'), k('MENU','Menu'), T(), T()],
+    [T(), k('ALT','ALT'), k('CTRL','CTRL'), k('SHFT','SHFT'), T(), k('CAPS','CAPS')],
+    [T(), k('UNDO','Undo'), k('CUT','Cut'), k('COPY','Copy'), k('PASTE','Paste'), T()],
+  ],
+  right: [
+    [T(), T(), T(), T(), T(), T()],
+    [k('PGUP','PgUp'), T(), k('UP','↑'), T(), T(), T()],
+    [k('PGDN','PgDn'), k('LEFT','←'), k('DOWN','↓'), k('RIGHT','→'), k('DEL','DEL'), k('BKSP','BKSP')],
+    [T(), T(), T(), T(), T(), T()],
+  ],
+  thumbsL: [T(), T(), T(), k('LOWER','LOWR',{cls:'lower-key'}), T()],
+  thumbsR: [T(), k('RAISE','RAIS',{cls:'raise-key'}), T(), T(), T()],
+  knobL: T(), knobR: T(),
+};
+
+const PRESETS = {
+  stock: {
+    name: '1. Sofle 기본 (ZMK 공식)',
+    missingIds: new Set(['MINUS', 'EQUAL', 'LBKT', 'RBKT', 'BSLH', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'DEL', 'CAPS', 'HANGUL', 'PSCR', 'F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12']),
+    movedIds: new Set(['ESC', 'TAB', 'BKSP', 'ENT', 'CTRL', 'ALT', 'GUI']),
+    layers: [
+      {
+        idx: 0, short: 'BASE', name: '0. BASE',
+        knobs: '왼노브: 볼륨(음소거) · 오른노브: PageUp/Dn',
+        left: [
+          [k('GRAVE','`',{top:'~'}), k('1','1',{top:'!'}), k('2','2',{top:'@'}), k('3','3',{top:'#'}), k('4','4',{top:'$'}), k('5','5',{top:'%'})],
+          [k('ESC','ESC',{moved:1,mod:1}), k('Q','Q'), k('W','W'), k('E','E'), k('R','R'), k('T','T')],
+          [k('TAB','TAB',{moved:1,mod:1}), k('A','A'), k('S','S'), k('D','D'), k('F','F'), k('G','G')],
+          [k('SHFT','SHFT',{mod:1}), k('Z','Z'), k('X','X'), k('C','C'), k('V','V'), k('B','B')],
+        ],
+        right: [
+          [k('6','6',{top:'^'}), k('7','7',{top:'&'}), k('8','8',{top:'*'}), k('9','9',{top:'('}), k('0','0',{top:')'}), N()],
+          [k('Y','Y'), k('U','U'), k('I','I'), k('O','O'), k('P','P'), k('BKSP','BKSP',{moved:1,mod:1})],
+          [k('H','H'), k('J','J'), k('K','K'), k('L','L'), k('SEMI',';',{top:':'}), k('SQT',"'",{top:'"'})],
+          [k('N','N'), k('M','M'), k('COMMA',',',{top:'<'}), k('DOT','.',{top:'>'}), k('FSLH','/',{top:'?'}), k('SHFT','SHFT',{mod:1})],
+        ],
+        thumbsL: [k('GUI','WIN',{moved:1,mod:1}), k('ALT','ALT',{moved:1,mod:1}), k('CTRL','CTRL',{moved:1,mod:1}), k('LOWER','LOWR',{cls:'lower-key'}), k('ENT','ENT',{moved:1,mod:1})],
+        thumbsR: [k('SPC','SPC'), k('RAISE','RAIS',{cls:'raise-key'}), k('CTRL','CTRL',{moved:1,mod:1}), k('ALT','ALT',{moved:1,mod:1}), k('GUI','WIN',{moved:1,mod:1})],
+        knobL: k('MUTE','음소거',{knob:1}),
+        knobR: k('RENC','PgUp',{knob:1}),
+      },
+      STOCK_LOWER,
+      STOCK_RAISE,
+      {
+        idx: 3, short: 'ADJUST', name: '3. ADJUST',
+        knobs: '블루투스 · OLED · RGB',
+        left: [
+          [k('BTCLR','BT초기'), k('BT0','BT1'), k('BT1','BT2'), k('BT2','BT3'), k('BT3','BT4'), k('BT4','BT5')],
+          [k('EXTPW','OLED'), k('RGB','RGB색-'), k('RGB','RGB색+'), k('RGB','RGB채-'), k('RGB','RGB채+'), k('RGB','효과')],
+          [N(), k('RGB','RGB밝-'), k('RGB','RGB밝+'), N(), N(), N()],
+          [N(), N(), N(), N(), N(), N()],
+        ],
+        right: [
+          [N(), N(), N(), N(), N(), N()],
+          [N(), N(), N(), N(), N(), N()],
+          [N(), N(), N(), N(), N(), N()],
+          [N(), N(), N(), N(), N(), N()],
+        ],
+        thumbsL: [N(), N(), N(), k('LOWER','LOWR',{cls:'lower-key'}), N()],
+        thumbsR: [N(), k('RAISE','RAIS',{cls:'raise-key'}), N(), N(), N()],
+        knobL: k('RGB','RGB',{knob:1}), knobR: N(),
+      },
+    ],
+  },
+
+  custom: {
+    name: '2. 최종 확정 키맵',
+    missingIds: new Set(['LBKT', 'RBKT', 'BSLH', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'DEL', 'CAPS', 'PSCR', 'F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12']),
+    movedIds: new Set(['ESC', 'TAB', 'MINUS', 'EQUAL', 'SQT', 'BKSP', 'ENT', 'CTRL', 'ALT', 'GUI', 'HANGUL']),
+    layers: [
+      {
+        idx: 0, short: 'BASE', name: '0. BASE',
+        knobs: '콤보 L3+R3: Caps Word · 왼노브: EWM 워크스페이스(클릭 C-x b) · 오른노브: 휠 스크롤(클릭 2층 MOUSE)',
+        left: [
+          [k('GRAVE','`',{top:'~'}), k('1','1',{top:'!'}), k('2','2',{top:'@'}), k('3','3',{top:'#'}), k('4','4',{top:'$'}), k('5','5',{top:'%'})],
+          [k('ESC','ESC',{moved:1,mod:1}), k('Q','Q'), k('W','W'), k('E','E'), k('R','R'), k('T','T')],
+          [k('TAB','TAB',{moved:1,mod:1}), k('A','A'), k('S','S'), k('D','D'), k('F','F'), k('G','G')],
+          [k('SHFT','SHFT',{mod:1}), k('Z','Z'), k('X','X'), k('C','C'), k('V','V'), k('B','B')],
+        ],
+        right: [
+          [k('6','6',{top:'^'}), k('7','7',{top:'&'}), k('8','8',{top:'*'}), k('9','9',{top:'('}), k('0','0',{top:')'}), k('EQUAL','=',{top:'+',moved:1})],
+          [k('Y','Y'), k('U','U'), k('I','I'), k('O','O'), k('P','P'), k('MINUS','-',{top:'_',moved:1})],
+          [k('H','H'), k('J','J'), k('K','K'), k('L','L'), k('SEMI',';',{top:':'}), k('ENT','ENT',{moved:1,mod:1})],
+          [k('N','N'), k('M','M'), k('COMMA',',',{top:'<'}), k('DOT','.',{top:'>'}), k('FSLH','/',{top:'?'}), k('SQT',"'",{top:'"',moved:1})],
+        ],
+        thumbsL: [N(), k('GUI','WIN',{moved:1,mod:1,sub:'원샷'}), k('ALT','ALT',{moved:1,mod:1,sub:'원샷'}), k('LOWER','FN',{cls:'lower-key',sub:'원샷'}), k('SPC','SPC')],
+        thumbsR: [k('BKSP','BKSP',{moved:1,mod:1,sub:'Alt→단어'}), k('CTRL','CTRL',{moved:1,mod:1,sub:'탭:한영'}), k('ALT','ALT',{moved:1,mod:1,sub:'원샷'}), k('GUI','WIN',{moved:1,mod:1,sub:'원샷'}), N()],
+        knobL: k('LENC','C-x b',{knob:1}),
+        knobR: k('TO_MOUSE','2층마우스',{knob:1}),
+      },
+      {
+        idx: 1, short: 'FN', name: '1. FN',
+        knobs: '왼노브: 화면 밝기(클릭 재생/정지) · 오른노브: 볼륨(클릭 음소거) · G=2층 · R2=3층',
+        left: [
+          [k('F11','F11'), k('F1','F1'), k('F2','F2'), k('F3','F3'), k('F4','F4'), k('F5','F5')],
+          [k('PSCR','PrtSc'), k('PREV','이전곡'), k('PLAY','재생'), k('NEXT','다음곡'), N(), N()],
+          [N(), k('LT','<'), k('GT','>'), k('LPAR','('), k('RPAR',')'), k('TO_MOUSE','마우스',{cls:'raise-key',sub:'2층토글'})],
+          [T(), N(), N(), N(), N(), N()],
+        ],
+        right: [
+          [k('F6','F6'), k('F7','F7'), k('F8','F8'), k('F9','F9'), k('F10','F10'), k('F12','F12')],
+          [k('HOME','Home'), k('PGUP','PgUp'), k('UP','↑'), k('PGDN','PgDn'), k('END','End'), k('UNDER','_')],
+          [k('PIPE','|'), k('LEFT','←'), k('DOWN','↓'), k('RIGHT','→'), k('BSLH','\\'), N()],
+          [N(), k('LBKT','['), k('RBKT',']'), k('LBRC','{'), k('RBRC','}'), N()],
+        ],
+        thumbsL: [T(), T(), T(), k('LOWER','FN',{cls:'lower-key'}), T()],
+        thumbsR: [k('DEL','DEL'), T(), T(), k('TO_SYS','SYS',{cls:'layer-active-A',sub:'3층홀드'}), T()],
+        knobL: k('PLAY','재생/정지',{knob:1}), knobR: k('MUTE','음소거',{knob:1}),
+      },
+      {
+        idx: 2, short: 'MOUSE', name: '2. MOUSE (토글)',
+        knobs: '왼노브: 확대/축소(클릭 원래크기) · 오른노브: 휠 스크롤(클릭 0층 복귀) · Z=정밀',
+        left: [
+          [k('TO_BASE','복귀',{cls:'raise-key'}), N(), N(), N(), N(), N()],
+          [k('TO_BASE','복귀',{cls:'raise-key',sub:'ESC'}), k('MB5','앞으로',{sub:'MB5'}), N(), N(), N(), N()],
+          [N(), k('MB4','뒤로',{sub:'MB4'}), k('MCLK','휠클릭'), k('RCLK','우클릭'), k('LCLK','좌클릭'), k('TO_BASE','복귀',{cls:'raise-key'})],
+          [T(), k('MSLOW','정밀',{sub:'홀드'}), N(), N(), N(), N()],
+        ],
+        right: [
+          [N(), N(), N(), N(), N(), N()],
+          [k('SCRL','스크롤←'), k('SCRU','스크롤↑'), k('MUP','커서↑'), k('SCRD','스크롤↓'), k('SCRR','스크롤→'), N()],
+          [N(), k('MLFT','커서←'), k('MDN','커서↓'), k('MRGT','커서→'), N(), N()],
+          [N(), N(), N(), N(), N(), N()],
+        ],
+        thumbsL: [T(), T(), T(), T(), k('TO_BASE','복귀',{cls:'raise-key'})],
+        thumbsR: [T(), T(), T(), T(), T()],
+        knobL: k('Z0','원래크기',{knob:1}), knobR: k('TO_BASE','0층복귀',{knob:1}),
+      },
+      {
+        idx: 3, short: 'SYS', name: '3. SYS (FN + R2 WIN 홀드)',
+        knobs: '블루투스(5슬롯) · USB/BT · OLED · Studio · 좌/우 RESET·BOOT 완전 격리',
+        left: [
+          [N(), k('BT0','BT0',{sub:'노트북'}), k('BT1','BT1',{sub:'아이폰'}), k('BT2','BT2'), k('BT3','BT3'), k('BT4','BT4')],
+          [N(), k('OUT','USB/BT'), k('EXTPW','OLED'), k('STUDIO','Studio'), N(), N()],
+          [N(), N(), N(), N(), N(), N()],
+          [N(), k('BTCLR','BT초기'), k('BTALL','BT전체'), N(), k('LRST','왼RST'), k('LBOOT','왼BOOT')],
+        ],
+        right: [
+          [N(), N(), N(), N(), N(), N()],
+          [N(), N(), N(), N(), N(), N()],
+          [N(), N(), N(), N(), N(), N()],
+          [k('RBOOT','우BOOT'), k('RRST','우RST'), N(), N(), N(), N()],
+        ],
+        thumbsL: [N(), N(), N(), k('LOWER','FN',{cls:'lower-key'}), N()],
+        thumbsR: [N(), N(), N(), k('TO_SYS','SYS',{cls:'layer-active-A'}), N()],
+        knobL: N(), knobR: N(),
+      },
+    ],
+  },
+
+  fn1: {
+    name: '3. 단일 FN — 안 B (BKSP=P옆 · R3=한영)',
+    missingIds: new Set(['EQUAL', 'LBKT', 'RBKT', 'BSLH', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'DEL', 'CAPS', 'PSCR', 'F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12']),
+    movedIds: new Set(['ESC', 'TAB', 'BKSP', 'ENT', 'MINUS', 'CTRL', 'ALT', 'GUI', 'HANGUL']),
+    layers: [
+      {
+        idx: 0, short: 'BASE', name: '0. BASE',
+        knobs: '왼노브: 볼륨(음소거) · 오른노브: EWM 워크스페이스(클릭 C-x b)',
+        left: [
+          [k('GRAVE','`',{top:'~'}), k('1','1',{top:'!'}), k('2','2',{top:'@'}), k('3','3',{top:'#'}), k('4','4',{top:'$'}), k('5','5',{top:'%'})],
+          [k('ESC','ESC',{moved:1,mod:1}), k('Q','Q'), k('W','W'), k('E','E'), k('R','R'), k('T','T')],
+          [k('TAB','TAB',{moved:1,mod:1}), k('A','A'), k('S','S'), k('D','D'), k('F','F'), k('G','G')],
+          [k('SHFT','SHFT',{mod:1}), k('Z','Z'), k('X','X'), k('C','C'), k('V','V'), k('B','B')],
+        ],
+        right: [
+          [k('6','6',{top:'^'}), k('7','7',{top:'&'}), k('8','8',{top:'*'}), k('9','9',{top:'('}), k('0','0',{top:')'}), k('MINUS','-',{top:'_',moved:1})],
+          [k('Y','Y'), k('U','U'), k('I','I'), k('O','O'), k('P','P'), k('BKSP','BKSP',{moved:1,mod:1})],
+          [k('H','H'), k('J','J'), k('K','K'), k('L','L'), k('SEMI',';',{top:':'}), k('SQT',"'",{top:'"'})],
+          [k('N','N'), k('M','M'), k('COMMA',',',{top:'<'}), k('DOT','.',{top:'>'}), k('FSLH','/',{top:'?'}), k('ENT','ENT',{moved:1,mod:1})],
+        ],
+        thumbsL: [k('ALT','ALT',{moved:1,mod:1}), k('GUI','WIN',{moved:1,mod:1}), k('CTRL','CTRL',{moved:1,mod:1}), k('LOWER','FN',{cls:'lower-key'}), k('SPC','SPC')],
+        thumbsR: [k('CTRL','CTRL',{moved:1,mod:1}), k('ALT','ALT',{moved:1,mod:1}), k('HANGUL','한영',{moved:1,mod:1}), k('GUI','WIN',{moved:1,mod:1}), N()],
+        knobL: k('MUTE','음소거',{knob:1}),
+        knobR: k('RENC','C-x b',{knob:1}),
+      },
+      {
+        idx: 1, short: 'FN', name: '1. FN',
+        knobs: '왼노브: 밝기 · 오른노브: 페이지 스크롤',
+        left: [
+          [k('F11','F11'), k('F1','F1'), k('F2','F2'), k('F3','F3'), k('F4','F4'), k('F5','F5')],
+          [k('PSCR','PrtSc'), k('BT0','BT0',{sub:'노트북'}), k('BT1','BT1',{sub:'아이폰'}), k('BT2','BT2'), k('INS','INS'), T()],
+          [k('CAPS','CAPS'), k('MINUS','-'), k('MINUS','_'), k('EQUAL','='), k('EQUAL','+'), T()],
+          [T(), k('BTCLR','BT초기'), k('EXTPW','OLED'), k('STUDIO','Studio'), k('BOOT','BOOT'), T()],
+        ],
+        right: [
+          [k('F6','F6'), k('F7','F7'), k('F8','F8'), k('F9','F9'), k('F10','F10'), k('F12','F12')],
+          [k('HOME','Home'), k('PGUP','PgUp'), k('UP','↑'), k('PGDN','PgDn'), k('END','End'), k('DEL','DEL')],
+          [k('BSLH','|'), k('LEFT','←'), k('DOWN','↓'), k('RIGHT','→'), k('EQUAL','='), k('EQUAL','+')],
+          [k('LBKT','['), k('RBKT',']'), k('LBKT','{'), k('RBKT','}'), k('BSLH','\\'), T()],
+        ],
+        thumbsL: [T(), T(), T(), k('LOWER','FN',{cls:'lower-key'}), T()],
+        thumbsR: [T(), T(), T(), T(), T()],
+        knobL: T(), knobR: T(),
+      },
+    ],
+  },
+};
+
+const mkState = () => ({ lower: false, raise: false, shift: false, ctrl: false, alt: false, win: false });
+const boardState = {
+  std:    mkState(),
+  stock:  mkState(),
+  custom: mkState(),
+  fn1:    mkState(),
+};
+let stdRefPreset = 'custom';
+let thumbCapMode = '1u';
+let selectedId = null;
+
+function activeLayerIdx(boardId) {
+  if (boardId === 'std') return 0;
+  const st = boardState[boardId];
+  const maxIdx = PRESETS[boardId].layers.length - 1;
+  if (st.lower && st.raise && maxIdx >= 3) return 3;
+  if (st.lower && maxIdx >= 1) return 1;
+  if (st.raise && maxIdx >= 2) return 2;
+  return 0;
+}
+
+function getShortcutMode(st) {
+  if (st.ctrl && st.alt) return { kind: 'cm', cls: 'sc-cm', map: SHORTCUTS.cm, prefix: 'C-M-' };
+  if (st.win && st.shift) return { kind: 'winShift', cls: 'sc-win', map: SHORTCUTS.winShift, prefix: 'S-s-' };
+  if (st.win) return { kind: 'win', cls: 'sc-win', map: SHORTCUTS.win, prefix: 's-' };
+  if (st.ctrl) return { kind: 'ctrl', cls: 'sc-ctrl', map: SHORTCUTS.ctrl, prefix: 'C-' };
+  if (st.alt) return { kind: 'alt', cls: 'sc-alt', map: SHORTCUTS.alt, prefix: 'M-' };
+  return null;
+}
+
+function findKeyLayers(presetKey, id) {
+  if (!id) return [];
+  const res = [];
+  PRESETS[presetKey].layers.forEach(layer => {
+    const all = [...layer.left.flat(), ...layer.right.flat(), ...layer.thumbsL, ...layer.thumbsR, layer.knobL, layer.knobR];
+    if (all.some(x => x && x.id === id)) res.push(layer.idx);
+  });
+  return res;
+}
+
+function resolveKey(layerItem, baseItem, layerIdx) {
+  if (layerIdx === 0) return { ...layerItem, isOverride: false, isFallthrough: false };
+  if (layerItem.trans) return { ...baseItem, isOverride: false, isFallthrough: true };
+  return {
+    ...layerItem,
+    isOverride: !layerItem.none && layerItem.id !== 'LOWER' && layerItem.id !== 'RAISE',
+    isFallthrough: false,
+  };
+}
+
+function placeKey(item, cxMm, cyMm, wMm, hMm, rotDeg, opts = {}) {
+  const { extraClasses = [], badge = null, boardId = 'std', layerIdx = 0 } = opts;
+  const st = boardState[boardId];
+  const scMode = layerIdx === 0 ? getShortcutMode(st) : null;
+
+  const el = document.createElement('div');
+  el.className = 'k ' + extraClasses.join(' ');
+  if (item.mod) el.classList.add('mod');
+  if (item.isFallthrough || item.trans) el.classList.add('fallthrough');
+  if (item.none) el.classList.add('none');
+  if (item.knob) el.classList.add('knob');
+  if (item.moved && layerIdx === 0 && !scMode) el.classList.add('moved');
+  if (item.cls) el.classList.add(item.cls);
+
+  if (item.isOverride) {
+    if (layerIdx === 1) el.classList.add('layer-active-L');
+    if (layerIdx === 2) el.classList.add('layer-active-R');
+    if (layerIdx === 3) el.classList.add('layer-active-A');
+  }
+
+  // Modifier/Layer pressed states
+  const isModBtn = ['LOWER', 'RAISE', 'SHFT', 'CTRL', 'ALT', 'GUI'].includes(item.id);
+  if (item.id === 'LOWER' && st.lower) el.classList.add('pressed-lower');
+  if (item.id === 'RAISE' && st.raise) el.classList.add('pressed-raise');
+  if (item.id === 'SHFT' && st.shift) el.classList.add('pressed-shift');
+  if (item.id === 'CTRL' && st.ctrl) el.classList.add('pressed-ctrl');
+  if (item.id === 'ALT' && st.alt) el.classList.add('pressed-alt');
+  if (item.id === 'GUI' && st.win) el.classList.add('pressed-win');
+
+  const wPx = wMm * PX_PER_MM;
+  const hPx = hMm * PX_PER_MM;
+  el.style.width = `${wPx}px`;
+  el.style.height = `${hPx}px`;
+  el.style.left = `${cxMm * PX_PER_MM - wPx / 2}px`;
+  el.style.top = `${cyMm * PX_PER_MM - hPx / 2}px`;
+  if (rotDeg) el.style.transform = `rotate(${rotDeg}deg)`;
+  if (item.id) el.dataset.id = item.id;
+
+  let topTxt = (st.shift && !scMode && item.top && !item.mod) ? item.main : item.top;
+  let mainTxt = (st.shift && !scMode && item.top && !item.mod) ? item.top : item.main;
+  let subTxt = item.sub;
+
+  // Apply live shortcut overlay when CTRL / ALT / WIN is active!
+  if (scMode && !isModBtn) {
+    const desc = scMode.map[item.id];
+    if (desc) {
+      el.classList.remove('missing', 'moved', 'mod');
+      el.classList.add(scMode.cls);
+      topTxt = item.main;
+      mainTxt = desc;
+      subTxt = '';
+    } else if (!item.none && !item.knob) {
+      el.classList.add('dim-mod');
+    }
+  }
+
+  if (topTxt) el.innerHTML += `<span class="top">${topTxt}</span>`;
+  el.innerHTML += `<span class="main">${mainTxt}</span>`;
+  if (subTxt) el.innerHTML += `<span class="sub">${subTxt}</span>`;
+  if (badge && !scMode) el.innerHTML += `<span class="badge ${badge}">${badge}</span>`;
+
+  el.addEventListener('click', () => {
+    if (boardId !== 'std' && item.id === 'TO_BASE') {
+      st.lower = st.raise = false;
+      renderAll(); return;
+    }
+    if (boardId !== 'std' && item.id === 'TO_MOUSE') {
+      st.lower = false; st.raise = true;
+      st.ctrl = st.alt = st.win = false;
+      renderAll(); return;
+    }
+    if (boardId !== 'std' && item.id === 'TO_SYS') {
+      if (st.lower && st.raise) { st.raise = false; }
+      else { st.lower = true; st.raise = true; }
+      st.ctrl = st.alt = st.win = false;
+      renderAll(); return;
+    }
+    if (boardId !== 'std' && item.id === 'LOWER') {
+      st.lower = !st.lower;
+      if (st.lower) {
+        if (PRESETS[boardId].layers.length === 3) st.raise = false;
+        st.ctrl = st.alt = st.win = false;
+      }
+      renderAll(); return;
+    }
+    if (boardId !== 'std' && item.id === 'RAISE') {
+      st.raise = !st.raise;
+      if (st.raise) {
+        if (PRESETS[boardId].layers.length === 3) st.lower = false;
+        st.ctrl = st.alt = st.win = false;
+      }
+      renderAll(); return;
+    }
+    if (item.id === 'CTRL') {
+      st.ctrl = !st.ctrl;
+      if (st.ctrl) { st.lower = st.raise = st.win = false; }
+      renderAll(); return;
+    }
+    if (item.id === 'ALT') {
+      st.alt = !st.alt;
+      if (st.alt) { st.lower = st.raise = st.win = false; }
+      renderAll(); return;
+    }
+    if (item.id === 'GUI') {
+      st.win = !st.win;
+      if (st.win) { st.lower = st.raise = st.ctrl = st.alt = false; }
+      renderAll(); return;
+    }
+    if (item.id === 'SHFT') {
+      st.shift = !st.shift;
+      renderAll(); return;
+    }
+    if (item.id) {
+      selectedId = (selectedId === item.id) ? null : item.id;
+      highlight(selectedId, item.main);
+    }
+  });
+
+  if (item.id && !isModBtn) {
+    el.addEventListener('mouseenter', () => { if (!selectedId) highlight(item.id, item.main); });
+    el.addEventListener('mouseleave', () => { if (!selectedId) highlight(null); });
+  }
+  return el;
+}
+
+function highlight(id, label) {
+  document.querySelectorAll('.k.highlight').forEach(e => e.classList.remove('highlight'));
+  const info = document.getElementById('infoText');
+  if (!id) {
+    info.innerHTML = '각 키보드의 <b>CTRL</b> · <b>ALT</b> · <b>WIN</b> · <b>FN / LOWR / RAIS</b> · <b>SHFT</b>를 직접 눌러보세요! 해당 Emacs/EWM 단축키가 키캡 위에 바로 뜹니다. (<b>CTRL+ALT</b> 동시도 지원)';
+    return;
+  }
+  document.querySelectorAll(`.k[data-id="${CSS.escape(id)}"]`).forEach(e => e.classList.add('highlight'));
+  const scParts = [];
+  if (SHORTCUTS.ctrl[id]) scParts.push(`C-${label}: <b>${SHORTCUTS.ctrl[id]}</b>`);
+  if (SHORTCUTS.alt[id]) scParts.push(`M-${label}: <b>${SHORTCUTS.alt[id]}</b>`);
+  if (SHORTCUTS.win[id]) scParts.push(`Win+${label}: <b>${SHORTCUTS.win[id]}</b>`);
+  const scStr = scParts.length ? ' &nbsp;|&nbsp; ' + scParts.join(' · ') : '';
+  const fmt = (presetKey) => {
+    const ls = findKeyLayers(presetKey, id);
+    return ls.length ? ls.map(i => PRESETS[presetKey].layers[i].short).join('+') : '없음';
+  };
+  info.innerHTML = `<b>${label || id}</b> → 기본:${fmt('stock')} · 편집:${fmt('custom')} · 단일FN:${fmt('fn1')}${scStr}`;
+}
+
+function renderPillsFor(boardId) {
+  const pills = document.getElementById(`pills-${boardId}`);
+  pills.innerHTML = '';
+  const st = boardState[boardId];
+  const idx = activeLayerIdx(boardId);
+  const scMode = idx === 0 ? getShortcutMode(st) : null;
+
+  if (boardId !== 'std') {
+    const layer = PRESETS[boardId].layers[idx];
+    const clsMap = ['', 'L', 'R', 'A'];
+    const p = document.createElement('span');
+    p.className = 'pill ' + (clsMap[idx] || '');
+    p.textContent = idx === 0 ? 'BASE' : `${layer.short} 켜짐`;
+    if (PRESETS[boardId].layers.length === 2) {
+      p.style.cursor = 'pointer';
+      p.title = '클릭해서 FN층 전환';
+      p.onclick = () => {
+        st.lower = !st.lower;
+        if (st.lower) { st.ctrl = st.alt = st.win = false; }
+        renderAll();
+      };
+    }
+    pills.appendChild(p);
+  }
+  if (scMode) {
+    const p = document.createElement('span');
+    const cMap = { ctrl: 'C', alt: 'M', win: 'W', winShift: 'W', cm: 'CM' };
+    const tMap = { ctrl: 'CTRL (Emacs C-)', alt: 'ALT (Emacs M-)', win: 'WIN (EWM s-)', winShift: 'WIN+SHFT (EWM)', cm: 'CTRL+ALT (C-M-)' };
+    p.className = 'pill ' + cMap[scMode.kind];
+    p.textContent = tMap[scMode.kind];
+    pills.appendChild(p);
+  }
+  if (st.shift && !(scMode && scMode.kind === 'winShift')) {
+    const s = document.createElement('span');
+    s.className = 'pill S';
+    s.textContent = 'SHIFT';
+    pills.appendChild(s);
+  }
+  if (st.lower || st.raise || st.ctrl || st.alt || st.win || st.shift) {
+    const btn = document.createElement('button');
+    btn.className = 'reset-btn';
+    btn.textContent = '해제';
+    btn.onclick = () => { boardState[boardId] = mkState(); renderAll(); };
+    pills.appendChild(btn);
+  }
+}
+
+function renderStandard() {
+  renderPillsFor('std');
+  const canvas = document.getElementById('stdCanvas');
+  canvas.innerHTML = '';
+  const totalW = 15 * U_MM + PAD_MM * 2;
+  const totalH = 6 * U_MM + PAD_MM * 2;
+  canvas.style.width = `${totalW * PX_PER_MM}px`;
+  canvas.style.height = `${totalH * PX_PER_MM}px`;
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'pcb-svg');
+  svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+  svg.innerHTML = `<rect x="2" y="2" width="${totalW - 4}" height="${totalH - 4}" rx="5" fill="#13171d" stroke="#2f3744" stroke-width="1.2"/>`;
+  canvas.appendChild(svg);
+
+  const preset = PRESETS[stdRefPreset];
+  const scMode = getShortcutMode(boardState.std);
+
+  STD_ROWS.forEach((row, rIdx) => {
+    let xU = 0;
+    const cy = PAD_MM + (rIdx + 0.5) * U_MM;
+    row.forEach(item => {
+      const cx = PAD_MM + (xU + item.w / 2) * U_MM;
+      const wMm = item.w * U_MM - (U_MM - CAP_MM);
+      const classes = [];
+      let badge = null;
+      if (!scMode) {
+        const layers = findKeyLayers(stdRefPreset, item.id);
+        if (preset.missingIds.has(item.id)) {
+          classes.push('missing');
+          if (layers.includes(1)) badge = stdRefPreset === 'fn1' ? 'F' : 'L';
+          else if (layers.includes(2)) badge = 'R';
+        } else if (preset.movedIds.has(item.id)) {
+          classes.push('moved');
+          badge = 'M';
+        }
+      }
+      canvas.appendChild(placeKey(item, cx, cy, wMm, CAP_MM, 0, { extraClasses: classes, badge, boardId: 'std', layerIdx: 0 }));
+      xU += item.w;
+    });
+  });
+}
+
+function renderSofle(boardId) {
+  renderPillsFor(boardId);
+  const preset = PRESETS[boardId];
+  const st = boardState[boardId];
+  const idx = activeLayerIdx(boardId);
+  const scMode = idx === 0 ? getShortcutMode(st) : null;
+  const baseLayer = preset.layers[0];
+  const layer = preset.layers[idx];
+
+  document.getElementById(`title-${boardId}`).textContent = `${preset.name} — ${scMode ? scMode.prefix + ' 단축키' : layer.name}`;
+
+  const canvas = document.getElementById(`canvas-${boardId}`);
+  canvas.innerHTML = '';
+
+  const totalW = HALF_W_MM * 2 + SPLIT_GAP_MM + PAD_MM * 2;
+  const totalH = HALF_H_MM + PAD_MM * 2;
+  canvas.style.width = `${totalW * PX_PER_MM}px`;
+  canvas.style.height = `${totalH * PX_PER_MM}px`;
+
+  const leftOffX = PAD_MM;
+  const rightOffX = PAD_MM + HALF_W_MM + SPLIT_GAP_MM;
+  const offY = PAD_MM;
+
+  let strokeColor = '#394352';
+  if (idx === 1) strokeColor = '#48c78e';
+  else if (idx === 2) strokeColor = '#f09c46';
+  else if (idx === 3) strokeColor = '#c97ee8';
+  else if (scMode) {
+    strokeColor = { ctrl: '#5ca8ff', alt: '#c084fc', win: '#f5c249', winShift: '#f5c249', cm: '#38d9c0' }[scMode.kind];
+  }
+
+  const polyL = POLY_R.map(([x, y]) => `${(leftOffX + mirrorX(x)).toFixed(2)},${(offY + y).toFixed(2)}`).join(' ');
+  const polyR = POLY_R.map(([x, y]) => `${(rightOffX + x).toFixed(2)},${(offY + y).toFixed(2)}`).join(' ');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'pcb-svg');
+  svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+  svg.innerHTML = `
+    <polygon points="${polyL}" fill="#12161c" stroke="${strokeColor}" stroke-width="1.4"/>
+    <polygon points="${polyR}" fill="#12161c" stroke="${strokeColor}" stroke-width="1.4"/>
+  `;
+  canvas.appendChild(svg);
+
+  const addOled = (cxMm, cyMm, html) => {
+    const o = document.createElement('div');
+    o.className = 'oled';
+    const w = RIGHT_OLED_MM.w * PX_PER_MM;
+    const h = RIGHT_OLED_MM.h * PX_PER_MM;
+    o.style.width = `${w}px`;
+    o.style.height = `${h}px`;
+    o.style.left = `${cxMm * PX_PER_MM - w / 2}px`;
+    o.style.top = `${cyMm * PX_PER_MM - h / 2}px`;
+    o.innerHTML = html;
+    canvas.appendChild(o);
+  };
+  const oledLine = scMode ? scMode.prefix.replace(/-$/, '') : layer.short;
+  addOled(leftOffX + mirrorX(RIGHT_OLED_MM.x), offY + RIGHT_OLED_MM.y,
+    `SOFLE<br>${oledLine}${st.shift ? '<br>SHFT' : ''}`);
+  addOled(rightOffX + RIGHT_OLED_MM.x, offY + RIGHT_OLED_MM.y, `ZMK<br>BT0`);
+
+  const thumb5H = thumbCapMode === '1.5u' ? 27.6 : CAP_MM;
+
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 6; c++) {
+      const [rx, ry] = RIGHT_GRID_MM[r][5 - c];
+      const item = resolveKey(layer.left[r][c], baseLayer.left[r][c], idx);
+      canvas.appendChild(placeKey(item, leftOffX + mirrorX(rx), offY + ry, CAP_MM, CAP_MM, 0, { boardId, layerIdx: idx }));
+    }
+  }
+  for (let i = 0; i < 5; i++) {
+    const tPos = RIGHT_THUMBS_MM[4 - i];
+    const item = resolveKey(layer.thumbsL[i], baseLayer.thumbsL[i], idx);
+    canvas.appendChild(placeKey(item, leftOffX + mirrorX(tPos.x), offY + tPos.y, CAP_MM, tPos.isTall ? thumb5H : CAP_MM, -tPos.rot, { boardId, layerIdx: idx }));
+  }
+  canvas.appendChild(placeKey(resolveKey(layer.knobL, baseLayer.knobL, idx), leftOffX + mirrorX(RIGHT_KNOB_MM.x), offY + RIGHT_KNOB_MM.y, 16.5, 16.5, 0, { boardId, layerIdx: idx }));
+
+  for (let r = 0; r < 4; r++) {
+    for (let c = 0; c < 6; c++) {
+      const [rx, ry] = RIGHT_GRID_MM[r][c];
+      const item = resolveKey(layer.right[r][c], baseLayer.right[r][c], idx);
+      canvas.appendChild(placeKey(item, rightOffX + rx, offY + ry, CAP_MM, CAP_MM, 0, { boardId, layerIdx: idx }));
+    }
+  }
+  for (let i = 0; i < 5; i++) {
+    const tPos = RIGHT_THUMBS_MM[i];
+    const item = resolveKey(layer.thumbsR[i], baseLayer.thumbsR[i], idx);
+    canvas.appendChild(placeKey(item, rightOffX + tPos.x, offY + tPos.y, CAP_MM, tPos.isTall ? thumb5H : CAP_MM, tPos.rot, { boardId, layerIdx: idx }));
+  }
+  canvas.appendChild(placeKey(resolveKey(layer.knobR, baseLayer.knobR, idx), rightOffX + RIGHT_KNOB_MM.x, offY + RIGHT_KNOB_MM.y, 16.5, 16.5, 0, { boardId, layerIdx: idx }));
+
+  document.getElementById(`knob-${boardId}`).innerHTML = `<span><b>노브:</b> ${layer.knobs}</span>`;
+}
+
+function renderAll() {
+  renderStandard();
+  renderSofle('stock');
+  renderSofle('custom');
+  renderSofle('fn1');
+  if (selectedId) highlight(selectedId);
+}
+
+document.getElementById('stdRefSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  document.querySelectorAll('#stdRefSeg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  stdRefPreset = btn.dataset.ref;
+  renderAll();
+});
+
+document.getElementById('thumbCapSeg').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (!btn) return;
+  document.querySelectorAll('#thumbCapSeg button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  thumbCapMode = btn.dataset.cap;
+  renderAll();
+});
+
+renderAll();
+</script>
+</body>
+</html>
