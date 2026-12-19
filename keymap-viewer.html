@@ -322,7 +322,7 @@
   <h1>일반 키보드 + Sofle 3종 — 단축키 라이브 뷰어</h1>
   <div class="controls">
     <div class="seg" id="stdRefSeg">
-      <button class="active" data-ref="fn1">색 기준: 단일 FN</button>
+      <button class="active" data-ref="fn1">색 기준: 새 배치</button>
       <button data-ref="custom">편집중</button>
       <button data-ref="stock">기본</button>
     </div>
@@ -377,12 +377,12 @@
     <div class="knob-note" id="knob-custom"></div>
   </section>
 
-  <!-- 3. SINGLE FN TEST (안 B) -->
+  <!-- 3. HYPRLAND + VIM NEW LAYOUT -->
   <section class="card fn-card">
     <div class="card-head">
       <div>
-        <div class="card-title" id="title-fn1">3. 단일 FN — 안 B (확정 후보)</div>
-        <div class="card-sub">FN 1레이어 · ENT 우새끼 · BKSP P옆 · R3 한영 · R5 CTL · R4 ALT</div>
+        <div class="card-title" id="title-fn1">3. Hyprland + Vim (L: ALT·CTL·OS·BKSP·SPC │ R: ENT·FN·CMD·CTL·ALT)</div>
+        <div class="card-sub">사진 실물 배치 반영 · /옆 \ · FN HJKL 방향키 · 왼노브 볼륨/음소거</div>
       </div>
       <div id="pills-fn1" style="display:flex;gap:5px;flex-wrap:wrap;"></div>
     </div>
@@ -712,13 +712,13 @@ const PRESETS = {
   },
 
   fn1: {
-    name: '3. 단일 FN — 안 B (BKSP=P옆 · R3=한영)',
-    missingIds: new Set(['EQUAL', 'LBKT', 'RBKT', 'BSLH', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'DEL', 'CAPS', 'PSCR', 'F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12']),
-    movedIds: new Set(['ESC', 'TAB', 'BKSP', 'ENT', 'MINUS', 'CTRL', 'ALT', 'GUI', 'HANGUL']),
+    name: '3. Hyprland + Vim (확정)',
+    missingIds: new Set(['LBKT', 'RBKT', 'UP', 'DOWN', 'LEFT', 'RIGHT', 'DEL', 'CAPS', 'PSCR', 'F1','F2','F3','F4','F5','F6','F7','F8','F9','F10','F11','F12']),
+    movedIds: new Set(['ESC', 'TAB', 'MINUS', 'EQUAL', 'BSLH', 'BKSP', 'ENT', 'CTRL', 'ALT', 'GUI', 'HANGUL']),
     layers: [
       {
         idx: 0, short: 'BASE', name: '0. BASE',
-        knobs: '왼노브: 볼륨(음소거) · 오른노브: EWM 워크스페이스(클릭 C-x b)',
+        knobs: '콤보 L3+R3: Caps Word · 왼노브: 볼륨(클릭 음소거) · 오른노브: 휠 스크롤(클릭 2층 MOUSE)',
         left: [
           [k('GRAVE','`',{top:'~'}), k('1','1',{top:'!'}), k('2','2',{top:'@'}), k('3','3',{top:'#'}), k('4','4',{top:'$'}), k('5','5',{top:'%'})],
           [k('ESC','ESC',{moved:1,mod:1}), k('Q','Q'), k('W','W'), k('E','E'), k('R','R'), k('T','T')],
@@ -726,34 +726,72 @@ const PRESETS = {
           [k('SHFT','SHFT',{mod:1}), k('Z','Z'), k('X','X'), k('C','C'), k('V','V'), k('B','B')],
         ],
         right: [
-          [k('6','6',{top:'^'}), k('7','7',{top:'&'}), k('8','8',{top:'*'}), k('9','9',{top:'('}), k('0','0',{top:')'}), k('MINUS','-',{top:'_',moved:1})],
-          [k('Y','Y'), k('U','U'), k('I','I'), k('O','O'), k('P','P'), k('BKSP','BKSP',{moved:1,mod:1})],
+          [k('6','6',{top:'^'}), k('7','7',{top:'&'}), k('8','8',{top:'*'}), k('9','9',{top:'('}), k('0','0',{top:')'}), k('EQUAL','=',{top:'+',moved:1})],
+          [k('Y','Y'), k('U','U'), k('I','I'), k('O','O'), k('P','P'), k('MINUS','-',{top:'_',moved:1})],
           [k('H','H'), k('J','J'), k('K','K'), k('L','L'), k('SEMI',';',{top:':'}), k('SQT',"'",{top:'"'})],
-          [k('N','N'), k('M','M'), k('COMMA',',',{top:'<'}), k('DOT','.',{top:'>'}), k('FSLH','/',{top:'?'}), k('ENT','ENT',{moved:1,mod:1})],
+          [k('N','N'), k('M','M'), k('COMMA',',',{top:'<'}), k('DOT','.',{top:'>'}), k('FSLH','/',{top:'?'}), k('BSLH','\\',{top:'|',moved:1})],
         ],
-        thumbsL: [k('ALT','ALT',{moved:1,mod:1}), k('GUI','WIN',{moved:1,mod:1}), k('CTRL','CTRL',{moved:1,mod:1}), k('LOWER','FN',{cls:'lower-key'}), k('SPC','SPC')],
-        thumbsR: [k('CTRL','CTRL',{moved:1,mod:1}), k('ALT','ALT',{moved:1,mod:1}), k('HANGUL','한영',{moved:1,mod:1}), k('GUI','WIN',{moved:1,mod:1}), N()],
+        thumbsL: [k('ALT','ALT',{moved:1,mod:1}), k('CTRL','CTRL',{moved:1,mod:1}), k('GUI','OS',{moved:1,mod:1}), k('BKSP','BKSP',{moved:1,mod:1}), k('SPC','SPC')],
+        thumbsR: [k('ENT','ENT',{moved:1,mod:1}), k('LOWER','FN',{cls:'lower-key',sub:'탭:한영'}), k('GUI','CMD',{moved:1,mod:1}), k('CTRL','CTRL',{moved:1,mod:1}), k('ALT','ALT',{moved:1,mod:1})],
         knobL: k('MUTE','음소거',{knob:1}),
-        knobR: k('RENC','C-x b',{knob:1}),
+        knobR: k('TO_MOUSE','2층마우스',{knob:1}),
       },
       {
         idx: 1, short: 'FN', name: '1. FN',
-        knobs: '왼노브: 밝기 · 오른노브: 페이지 스크롤',
+        knobs: '왼노브: 밝기(클릭 재생/정지) · 오른노브: 휠 스크롤(클릭 2층 MOUSE) · G=2층 · L3=3층',
         left: [
           [k('F11','F11'), k('F1','F1'), k('F2','F2'), k('F3','F3'), k('F4','F4'), k('F5','F5')],
-          [k('PSCR','PrtSc'), k('BT0','BT0',{sub:'노트북'}), k('BT1','BT1',{sub:'아이폰'}), k('BT2','BT2'), k('INS','INS'), T()],
-          [k('CAPS','CAPS'), k('MINUS','-'), k('MINUS','_'), k('EQUAL','='), k('EQUAL','+'), T()],
-          [T(), k('BTCLR','BT초기'), k('EXTPW','OLED'), k('STUDIO','Studio'), k('BOOT','BOOT'), T()],
+          [N(), k('PREV','이전곡'), k('PLAY','재생'), k('NEXT','다음곡'), N(), N()],
+          [N(), k('LBRC','{'), k('RBRC','}'), k('LBKT','['), k('RBKT',']'), k('TO_MOUSE','마우스',{cls:'raise-key',sub:'2층토글'})],
+          [T(), N(), N(), N(), N(), N()],
         ],
         right: [
           [k('F6','F6'), k('F7','F7'), k('F8','F8'), k('F9','F9'), k('F10','F10'), k('F12','F12')],
-          [k('HOME','Home'), k('PGUP','PgUp'), k('UP','↑'), k('PGDN','PgDn'), k('END','End'), k('DEL','DEL')],
-          [k('BSLH','|'), k('LEFT','←'), k('DOWN','↓'), k('RIGHT','→'), k('EQUAL','='), k('EQUAL','+')],
-          [k('LBKT','['), k('RBKT',']'), k('LBKT','{'), k('RBKT','}'), k('BSLH','\\'), T()],
+          [k('HOME','Home'), k('PGUP','PgUp'), k('PGDN','PgDn'), k('END','End'), k('PSCR','PrtSc'), k('BKSP','BKSP')],
+          [k('LEFT','←'), k('DOWN','↓'), k('UP','↑'), k('RIGHT','→'), N(), N()],
+          [k('LPAR','('), k('RPAR',')'), N(), N(), N(), N()],
         ],
-        thumbsL: [T(), T(), T(), k('LOWER','FN',{cls:'lower-key'}), T()],
+        thumbsL: [T(), T(), k('TO_SYS','SYS',{cls:'layer-active-A',sub:'3층홀드'}), k('DEL','DEL'), T()],
+        thumbsR: [T(), k('LOWER','FN',{cls:'lower-key'}), T(), T(), T()],
+        knobL: k('PLAY','재생/정지',{knob:1}), knobR: k('TO_MOUSE','2층마우스',{knob:1}),
+      },
+      {
+        idx: 2, short: 'MOUSE', name: '2. MOUSE (토글)',
+        knobs: '왼노브: 확대/축소(클릭 원래크기) · 오른노브: 휠 스크롤(클릭 0층 복귀) · A=정밀',
+        left: [
+          [k('TO_BASE','복귀',{cls:'raise-key'}), N(), N(), N(), N(), N()],
+          [k('TO_BASE','복귀',{cls:'raise-key',sub:'ESC'}), k('MB5','앞으로',{sub:'MB5'}), N(), N(), N(), N()],
+          [N(), k('MSLOW','정밀',{sub:'홀드'}), k('MCLK','휠클릭'), k('RCLK','우클릭'), k('LCLK','좌클릭'), k('TO_BASE','복귀',{cls:'raise-key'})],
+          [T(), k('MB4','뒤로',{sub:'MB4'}), N(), N(), N(), N()],
+        ],
+        right: [
+          [N(), N(), N(), N(), N(), N()],
+          [k('SCRL','스크롤←'), k('SCRD','스크롤↓'), k('SCRU','스크롤↑'), k('SCRR','스크롤→'), N(), N()],
+          [k('MLFT','커서←'), k('MDN','커서↓'), k('MUP','커서↑'), k('MRGT','커서→'), N(), N()],
+          [N(), N(), N(), N(), N(), N()],
+        ],
+        thumbsL: [T(), T(), T(), T(), k('TO_BASE','복귀',{cls:'raise-key'})],
         thumbsR: [T(), T(), T(), T(), T()],
-        knobL: T(), knobR: T(),
+        knobL: k('Z0','원래크기',{knob:1}), knobR: k('TO_BASE','0층복귀',{knob:1}),
+      },
+      {
+        idx: 3, short: 'SYS', name: '3. SYS (FN + L3 OS 홀드)',
+        knobs: '블루투스(5슬롯) · USB/BT · OLED · Studio · 좌/우 RESET·BOOT 완전 격리',
+        left: [
+          [N(), k('BT0','BT0',{sub:'노트북'}), k('BT1','BT1',{sub:'아이폰'}), k('BT2','BT2'), k('BT3','BT3'), k('BT4','BT4')],
+          [N(), k('OUT','USB/BT'), k('EXTPW','OLED'), k('STUDIO','Studio'), N(), N()],
+          [N(), N(), N(), N(), N(), N()],
+          [N(), k('BTCLR','BT초기'), k('BTALL','BT전체'), N(), k('LRST','왼RST'), k('LBOOT','왼BOOT')],
+        ],
+        right: [
+          [N(), N(), N(), N(), N(), N()],
+          [N(), N(), N(), N(), N(), N()],
+          [N(), N(), N(), N(), N(), N()],
+          [k('RBOOT','우BOOT'), k('RRST','우RST'), N(), N(), N(), N()],
+        ],
+        thumbsL: [N(), N(), k('TO_SYS','SYS',{cls:'layer-active-A'}), N(), N()],
+        thumbsR: [N(), k('LOWER','FN',{cls:'lower-key'}), N(), N(), N()],
+        knobL: N(), knobR: N(),
       },
     ],
   },
