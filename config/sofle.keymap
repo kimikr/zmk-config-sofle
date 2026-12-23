@@ -64,7 +64,8 @@
         scroll_enc: sensor_rotate_mouse_scroll {
             compatible = "zmk,behavior-sensor-rotate";
             #sensor-binding-cells = <0>;
-            bindings = <&msc SCRL_DOWN>, <&msc SCRL_UP>;
+            /* 한 칸 = 16ms 틱 1번이라 속도 63 미만이면 0으로 버려짐 */
+            bindings = <&msc MOVE_Y(-70)>, <&msc MOVE_Y(70)>;
             tap-ms = <20>;
         };
     };
