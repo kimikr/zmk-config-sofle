@@ -10,7 +10,7 @@
  *  - 콤보: L3(OS) + R3(CMD) 양쪽 WIN 동시타 = Caps Word (BASE층 전용, 오타 0%)
  *  - 노브: 왼=볼륨(클릭 음소거) · 오=마우스 휠 스크롤(클릭 2층 MOUSE 토글)
  *
- * 1. FN (R4 홀드 / 탭=한영 LANG1):
+ * 1. FN (R4 홀드 / 탭=한영 RALT):
  *  - 숫자줄: F11, F1~F10, F12
  *  - 왼손: 이전곡/재생/다음곡(Q/W/E), { } [ ](A/S/D/F), 2층 MOUSE 토글(G), L3=3층 SYS 홀드, L4=DEL
  *  - 오른손: Home/PgUp/PgDn/End/PrtSc/BKSP(Y~-), ←/↓/↑/→(H/J/K/L), ( )(N/M)
@@ -51,7 +51,7 @@
 
 / {
     behaviors {
-        /* R4: 홀드=FN 레이어(&mo), 탭=LANG1(한영) — balanced로 FN+키 즉발 반응 */
+        /* R4: 홀드=FN 레이어(&mo), 탭=RALT(노트북에서 한영; LANG1은 iOS가 먹어 Moonlight로 안 넘어감) — balanced로 FN+키 즉발 반응 */
         fn_han: fn_hangul_hold_tap {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
@@ -99,7 +99,7 @@
 &kp ESC   &kp Q  &kp W    &kp E     &kp R    &kp T                                &kp Y     &kp U             &kp I     &kp O    &kp P    &kp MINUS
 &kp TAB   &kp A  &kp S    &kp D     &kp F    &kp G                                &kp H     &kp J             &kp K     &kp L    &kp SEMI &kp SQT
 &kp LSHFT &kp Z  &kp X    &kp C     &kp V    &kp B     &kp C_MUTE &tog MOUSE      &kp N     &kp M             &kp COMMA &kp DOT  &kp FSLH &kp BSLH
-                 &kp LALT &kp LCTRL &kp LGUI &kp BSPC  &kp SPACE  &kp RET         &fn_han FN LANG1 &kp LGUI   &kp LCTRL &kp LALT
+                 &kp LALT &kp LCTRL &kp LGUI &kp BSPC  &kp SPACE  &kp RET         &fn_han FN RALT  &kp LGUI   &kp LCTRL &kp LALT
             >;
 
             sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &scroll_enc>;
