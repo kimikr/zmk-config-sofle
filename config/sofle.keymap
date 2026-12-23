@@ -12,7 +12,7 @@
  *
  * 1. FN (R4 홀드 / 탭=한영 RALT):
  *  - 숫자줄: F11, F1~F10, F12
- *  - 왼손: 이전곡/재생/다음곡(Q/W/E), { } [ ](A/S/D/F), 2층 MOUSE 토글(G), L3=3층 SYS 홀드, L4=DEL
+ *  - 왼손: 이전곡/재생/다음곡(Q/W/E), 아이폰 화면 키보드 토글(T, EJECT), { } [ ](A/S/D/F), 2층 MOUSE 토글(G), L3=3층 SYS 홀드, L4=DEL
  *  - 오른손: Home/PgUp/PgDn/End/PrtSc/BKSP(Y~-), ←/↓/↑/→(H/J/K/L), ( )(N/M)
  *  - 노브: 왼=화면 밝기(클릭 재생/정지) · 오=마우스 휠 스크롤(클릭 2층 MOUSE 토글, 0층과 동일)
  *
@@ -109,13 +109,13 @@
             display-name = "FN";
 // ----------------------------------------------------------------------------------------------------------------
 // | F11  | F1  | F2  | F3   | F4   | F5   |                          | F6   | F7    | F8   | F9   | F10  | F12  |
-// |  —   | PREV| PLAY| NEXT |  —   |  —   |                          | HOME | PGUP  | PGDN | END  | PrtSc| BKSP |
+// |  —   | PREV| PLAY| NEXT |  —   | EJECT|                          | HOME | PGUP  | PGDN | END  | PrtSc| BKSP |
 // |  —   |  {  |  }  |  [   |  ]   | MOUSE|                          |  ←   |  ↓    |  ↑   |  →   |  —   |  —   |
 // |  ▽   |  —  |  —  |  —   |  —   |  —   | PLAY   |       | MOUSE   |  (   |  )    |  —   |  —   |  —   |  —   |
 //              |  ▽  |  ▽   | SYS  | DEL  |  ▽     |       |  ▽      |  ▽   |  ▽    |  ▽   |  ▽   |
             bindings = <
 &kp F11 &kp F1     &kp F2   &kp F3     &kp F4   &kp F5                        &kp F6   &kp F7    &kp F8    &kp F9    &kp F10   &kp F12
-&none   &kp C_PREV &kp C_PP &kp C_NEXT &none    &none                         &kp HOME &kp PG_UP &kp PG_DN &kp END   &kp PSCRN &kp BSPC
+&none   &kp C_PREV &kp C_PP &kp C_NEXT &none    &kp C_EJECT                  &kp HOME &kp PG_UP &kp PG_DN &kp END   &kp PSCRN &kp BSPC
 &none   &kp LBRC   &kp RBRC &kp LBKT   &kp RBKT &tog MOUSE                    &kp LEFT &kp DOWN  &kp UP    &kp RIGHT &none     &none
 &trans  &none      &none    &none      &none    &none      &kp C_PP &tog MOUSE &kp LPAR &kp RPAR &none     &none     &none     &none
                    &trans   &trans     &mo SYS  &kp DEL    &trans   &trans    &trans   &trans    &trans    &trans
